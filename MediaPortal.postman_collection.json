@@ -1,0 +1,211 @@
+{
+  "info": {
+    "name": "MediaPortal",
+    "description": "CRUD для статей, видео и подкастов. Запускайте запросы в каждой папке по порядку: создание сохраняет ID для чтения, обновления и удаления.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "articleId", "value": "", "type": "string" },
+    { "key": "videoId", "value": "", "type": "string" },
+    { "key": "podcastId", "value": "", "type": "string" }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const expected = { GET: 200, POST: 201, PUT: 200, DELETE: 204 }[pm.request.method];",
+          "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+          "if (pm.request.method === 'POST') {",
+          "  pm.test('Есть заголовок Location', () => pm.response.to.have.header('Location'));",
+          "}",
+          "if (pm.info.requestName.startsWith('Список')) {",
+          "  pm.test('Ответ — массив', () => pm.expect(pm.response.json()).to.be.an('array'));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Статьи",
+      "item": [
+        {
+          "name": "Создать статью",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/articles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Новости портала\",\n  \"text\": \"Первый выпуск новостей.\",\n  \"author\": \"Анна Иванова\",\n  \"publicationDate\": \"2026-01-01\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.collectionVariables.unset('articleId');",
+                "if (pm.response.code === 201) {",
+                "  pm.test('Ответ содержит ID статьи', () => {",
+                "    const id = pm.response.json().id;",
+                "    pm.expect(id, 'id').to.exist;",
+                "    pm.collectionVariables.set('articleId', String(id));",
+                "  });",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Список статей",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/articles" }
+        },
+        {
+          "name": "Получить статью",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/articles/{{articleId}}" }
+        },
+        {
+          "name": "Обновить статью",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/articles/{{articleId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Новости портала: обновление\",\n  \"text\": \"Добавлены подробности.\",\n  \"author\": \"Анна Иванова\",\n  \"publicationDate\": \"2026-01-02\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Удалить статью",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/articles/{{articleId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Видео",
+      "item": [
+        {
+          "name": "Создать видео",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/videos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Обзор недели\",\n  \"url\": \"https://example.com/video.mp4\",\n  \"duration\": 180\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.collectionVariables.unset('videoId');",
+                "if (pm.response.code === 201) {",
+                "  pm.test('Ответ содержит ID видео', () => {",
+                "    const id = pm.response.json().id;",
+                "    pm.expect(id, 'id').to.exist;",
+                "    pm.collectionVariables.set('videoId', String(id));",
+                "  });",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Список видео",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/videos" }
+        },
+        {
+          "name": "Получить видео",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/videos/{{videoId}}" }
+        },
+        {
+          "name": "Обновить видео",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/videos/{{videoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Обзор недели: полная версия\",\n  \"url\": \"https://example.com/video-full.mp4\",\n  \"duration\": 240\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Удалить видео",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/videos/{{videoId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Подкасты",
+      "item": [
+        {
+          "name": "Создать подкаст",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/podcasts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Разговоры о медиа\",\n  \"episodes\": [\n    {\"number\": 1, \"title\": \"Введение\", \"audioUrl\": \"https://example.com/episode-1.mp3\", \"duration\": 600}\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.collectionVariables.unset('podcastId');",
+                "if (pm.response.code === 201) {",
+                "  pm.test('Ответ содержит ID подкаста', () => {",
+                "    const id = pm.response.json().id;",
+                "    pm.expect(id, 'id').to.exist;",
+                "    pm.collectionVariables.set('podcastId', String(id));",
+                "  });",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Список подкастов",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/podcasts" }
+        },
+        {
+          "name": "Получить подкаст",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/podcasts/{{podcastId}}" }
+        },
+        {
+          "name": "Обновить подкаст",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+            "description": "Заменяет список эпизодов: в новом списке есть эпизод № 2, а эпизода № 1 нет.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Разговоры о медиа: новый выпуск\",\n  \"episodes\": [\n    {\"number\": 2, \"title\": \"Интервью\", \"audioUrl\": \"https://example.com/episode-2.mp3\", \"duration\": 900}\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Удалить подкаст",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/podcasts/{{podcastId}}" }
+        }
+      ]
+    }
+  ]
+}

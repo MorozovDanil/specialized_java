@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: media-portal
+  datasource:
+    url: jdbc:postgresql://localhost:5432/media_portal
+    username: media
+    password: media
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
